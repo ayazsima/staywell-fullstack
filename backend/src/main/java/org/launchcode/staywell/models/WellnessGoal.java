@@ -1,10 +1,12 @@
 package org.launchcode.staywell.models;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "wellness_goals")
+@JsonPropertyOrder({"id", "name", "description"})
 public class WellnessGoal {
 
     @Id
