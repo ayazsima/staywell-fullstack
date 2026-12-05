@@ -3,11 +3,13 @@ package org.launchcode.staywell.config;
 import org.launchcode.staywell.models.WellnessGoal;
 import org.launchcode.staywell.repositories.WellnessGoalRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
+@Order(1)
 public class WellnessGoalDataLoader implements CommandLineRunner {
 
     private final WellnessGoalRepository wellnessGoalRepository;
