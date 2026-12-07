@@ -22,8 +22,7 @@ public class PlanActivity {
     private Suggestion suggestion;
 
     @Column(nullable = false)
-    private boolean completed;
-
+    private boolean completed = false;
     public PlanActivity() {
     }
 
