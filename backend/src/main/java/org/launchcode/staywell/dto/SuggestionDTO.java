@@ -1,7 +1,9 @@
 package org.launchcode.staywell.dto;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.launchcode.staywell.models.Suggestion;
 
+@JsonPropertyOrder({"id", "title", "category", "description", "durationMinutes", "tip"})
 public class SuggestionDTO {
 
     private final Integer id;

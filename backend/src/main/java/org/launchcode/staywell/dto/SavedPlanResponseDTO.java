@@ -1,9 +1,11 @@
 package org.launchcode.staywell.dto;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.launchcode.staywell.models.SavedPlan;
 
 import java.time.LocalDateTime;
 
+@JsonPropertyOrder({"id", "goalId", "goalName", "name", "durationMinutes", "createdAt"})
 public class SavedPlanResponseDTO {
 
     private final Integer id;
