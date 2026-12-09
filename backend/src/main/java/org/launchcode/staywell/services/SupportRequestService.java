@@ -3,7 +3,6 @@ package org.launchcode.staywell.services;
 import org.launchcode.staywell.dto.SupportRequestDTO;
 import org.launchcode.staywell.models.SupportRequest;
 import org.launchcode.staywell.repositories.SupportRequestRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
