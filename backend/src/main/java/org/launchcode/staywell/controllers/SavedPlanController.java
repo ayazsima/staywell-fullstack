@@ -1,6 +1,7 @@
 package org.launchcode.staywell.controllers;
 
 import jakarta.validation.Valid;
+import org.launchcode.staywell.dto.PlanActivityDTO;
 import org.launchcode.staywell.dto.SavedPlanRequestDTO;
 import org.launchcode.staywell.dto.SavedPlanResponseDTO;
 import org.launchcode.staywell.services.SavedPlanService;
@@ -48,5 +49,15 @@ public class SavedPlanController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteSavedPlan(@PathVariable Integer id) {
         savedPlanService.deleteSavedPlan(id);
+    }
+
+    @PutMapping("/{planId}/activities/{activityId}")
+    public PlanActivityDTO updateActivityStatus(
+            @PathVariable Integer planId,
+            @PathVariable Integer activityId,
+            @RequestBody Map<String, Boolean> request) {
+
+        return savedPlanService.updateActivityStatus(
+                planId, activityId, request.get("completed"));
     }
 }
