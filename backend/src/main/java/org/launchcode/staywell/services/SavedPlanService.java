@@ -107,6 +107,25 @@ public class SavedPlanService {
         savedPlanRepository.delete(savedPlan);
     }
 
+    public PlanActivityDTO updateActivityStatus(Integer planId, Integer activityId, Boolean completed) {
+
+        findSavedPlan(planId);
+
+        if (activityId == null || activityId <= 0 || completed == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid activity or status");
+        }
+
+        PlanActivity activity = planActivityRepository
+                .findByIdAndSavedPlanId(activityId, planId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Activity not found"));
+
+        activity.setCompleted(completed);
+
+        return new PlanActivityDTO(planActivityRepository.save(activity));
+    }
+
     private SavedPlan findSavedPlan(Integer id) {
 
         if (id == null || id <= 0) {
