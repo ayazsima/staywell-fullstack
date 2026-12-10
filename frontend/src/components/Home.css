@@ -1,0 +1,22 @@
+.home-intro {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.home-text {
+  width: 50%;
+}
+
+.home-image {
+  width: 50%;
+}
+
+.home-intro h2 {
+  color: #35633d;
+  margin-bottom: 8px;
+}
+
+.home-intro p {
+  margin: 0;
+}

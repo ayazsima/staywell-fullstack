@@ -1,0 +1,68 @@
+.daily-plan {
+  margin: 50px auto;
+}
+
+.daily-plan h2 {
+  text-align: center;
+  color: #35633d;
+}
+
+.plan-columns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.habits-section,
+.activities-section,
+.supplements-section {
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+.habits-section h3,
+.activities-section h3,
+.supplements-section h3 {
+  text-align: center;
+  color: #35633d;
+  margin-top: 0;
+}
+
+.habit-list {
+  list-style: none;
+  padding: 0;
+}
+
+.habit-list li,
+.activity-list p,
+.supplements  {
+  background-color: #f2f5f0;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+.supplements h4 {
+  margin: 0 0 6px;
+  color: #35633d;
+}
+
+.supplements p {
+  margin: 5px 0;
+}
+.saved-message {
+  text-align: center;
+  animation: popIn 0.5s;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}

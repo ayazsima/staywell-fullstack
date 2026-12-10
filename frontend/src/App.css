@@ -1,0 +1,53 @@
+.app-container {
+  width: 90%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 10px 30px 0;
+}
+h1 {
+  color: #35633d;
+  font-size: clamp(30px, 5vw, 48px);
+}
+#no-saved-plan {
+  text-align: center;
+  margin-top: 50px;
+  color: #35633d;
+  font-size: 18px;
+}
+@media (max-width: 768px) {
+
+  .daily-plan .plan-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-section .goal-options {
+    grid-template-columns: 200px;
+  }
+
+  .goal-section .goal-button:last-child {
+    grid-column: auto;
+    justify-self: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .goal-section .goal-button {
+    width: 180px;
+    height: 100px;
+  }
+
+  .time-section .time-options {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .home-intro {
+    flex-direction: column;
+  }
+
+  .home-intro .home-text,
+  .home-intro .home-image {
+    width: 100%;
+  }
+}
