@@ -7,13 +7,20 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./components/Home";
 import About from "./components/About";
-import { wellnessData } from "./data/wellnessData";
-import { getGoals } from "./services/wellnessService";
+import {
+  getGoals,
+  getHabits,
+  getActivities,
+  getSupplements
+} from "./services/wellnessService";
 
 function App() {
   const [goals, setGoals] = useState([]);
   const [goalsLoading, setGoalsLoading] = useState(true);
   const [goalsError, setGoalsError] = useState("");
+  const [planData, setPlanData] = useState(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState("");
   const [selectedGoal, setSelectedGoal] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [savedPlan, setSavedPlan] = useState(null);
@@ -35,27 +42,103 @@ function App() {
     loadGoals();
   }, []);
 
-  // Reset the time and saved plan when a new goal is selected
+  // Retrieve daily plan suggestions from the backend
+  useEffect(() => {
+    if (!selectedGoal || !selectedTime) {
+      return;
+    }
+
+    const goal = goals.find((goal) => goal.name === selectedGoal);
+
+    if (!goal) {
+      return;
+    }
+
+    let ignore = false;
+
+    async function loadPlan() {
+      setPlanLoading(true);
+      setPlanError("");
+      setPlanData(null);
+
+      try {
+        const [habitsResponse, activitiesResponse, supplementsResponse] =
+          await Promise.all([
+            getHabits(goal.id),
+            getActivities(goal.id, selectedTime),
+            getSupplements(goal.id)
+          ]);
+
+        if (!ignore) {
+          setPlanData({
+            goal: selectedGoal,
+            time: selectedTime,
+            habits: habitsResponse.data.map((habit) => habit.title),
+            activities: activitiesResponse.data.map((activity) => activity.title),
+            supplements: supplementsResponse.data.map((supplement) => ({
+              name: supplement.title,
+              purpose: supplement.description,
+              tip: supplement.tip
+            }))
+          });
+        }
+      } catch {
+        if (!ignore) {
+          setPlanError("Unable to load your daily plan. Please try again.");
+        }
+      } finally {
+        if (!ignore) {
+          setPlanLoading(false);
+        }
+      }
+    }
+
+    loadPlan();
+
+    return () => {
+      ignore = true;
+    };
+  }, [selectedGoal, selectedTime, goals]);
+
+
+  // Reset plan state when a new goal is selected
   function handleGoalSelect(goal) {
     setSelectedGoal(goal);
     setSelectedTime("");
     setSavedPlan(null);
+    setPlanData(null);
+    setPlanError("");
+    setPlanLoading(false);
   }
+
+  // Reset plan state when the selected duration changes
+  function handleTimeSelect(time) {
+    if (time === selectedTime) {
+      return;
+    }
+
+    setSelectedTime(time);
+    setPlanData(null);
+    setPlanError("");
+    setPlanLoading(true);
+  }
+
   // Remove the saved plan
   function handleRemoveSavedPlan() {
     setSavedPlan(null);
   }
-  // Save the plan based on the selected goal and time
+  // Save the currently generated daily plan
   function handleSavePlan() {
-    const goalData = wellnessData[selectedGoal];
-    const plan = {
-      goal: selectedGoal,
-      time: selectedTime,
-      habits: goalData.habits,
-      activities: goalData.plans[selectedTime],
-      supplements: goalData.supplements
-    };
-    setSavedPlan(plan);
+    if (
+      !planData ||
+      planLoading ||
+      planData.goal !== selectedGoal ||
+      planData.time !== selectedTime
+    ) {
+      return;
+    }
+
+    setSavedPlan(planData);
     navigate("/saved-plan");
   }
   return (
@@ -71,10 +154,13 @@ function App() {
                 goals={goals}
                 goalsLoading={goalsLoading}
                 goalsError={goalsError}
+                planData={planData}
+                planLoading={planLoading}
+                planError={planError}
                 selectedGoal={selectedGoal}
                 selectedTime={selectedTime}
                 handleGoalSelect={handleGoalSelect}
-                setSelectedTime={setSelectedTime}
+                setSelectedTime={handleTimeSelect}
                 handleSavePlan={handleSavePlan}
               />
             }

@@ -7,6 +7,9 @@ export default function Home({
     goals,
     goalsLoading,
     goalsError,
+    planData,
+    planLoading,
+    planError,
     selectedGoal,
     selectedTime,
     handleGoalSelect,
@@ -46,11 +49,22 @@ export default function Home({
             )}
             {/* Show the daily plan after goal and time are selected */}
             {selectedGoal && selectedTime && (
-                <DailyPlan
-                    selectedGoal={selectedGoal}
-                    selectedTime={selectedTime}
-                    handleSavePlan={handleSavePlan}
-                />
+                <>
+                    {planLoading && <p>Loading your daily plan...</p>}
+
+                    {planError && <p role="alert">{planError}</p>}
+
+                    {!planLoading &&
+                        !planError &&
+                        planData &&
+                        planData.goal === selectedGoal &&
+                        planData.time === selectedTime && (
+                            <DailyPlan
+                                planData={planData}
+                                handleSavePlan={handleSavePlan}
+                            />
+                        )}
+                </>
             )}
         </>
     );
