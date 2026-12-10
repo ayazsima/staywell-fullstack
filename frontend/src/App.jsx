@@ -1,5 +1,5 @@
 import "./App.css"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
 import SavedPlans from "./components/SavedPlans";
@@ -8,12 +8,32 @@ import Footer from "./components/Footer";
 import Home from "./components/Home";
 import About from "./components/About";
 import { wellnessData } from "./data/wellnessData";
+import { getGoals } from "./services/wellnessService";
 
 function App() {
+  const [goals, setGoals] = useState([]);
+  const [goalsLoading, setGoalsLoading] = useState(true);
+  const [goalsError, setGoalsError] = useState("");
   const [selectedGoal, setSelectedGoal] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [savedPlan, setSavedPlan] = useState(null);
   const navigate = useNavigate();
+
+  // Retrieve wellness goals from the backend
+  useEffect(() => {
+    async function loadGoals() {
+      try {
+        const response = await getGoals();
+        setGoals(response.data);
+      } catch {
+        setGoalsError("Unable to load wellness goals. Please try again later.");
+      } finally {
+        setGoalsLoading(false);
+      }
+    }
+
+    loadGoals();
+  }, []);
 
   // Reset the time and saved plan when a new goal is selected
   function handleGoalSelect(goal) {
@@ -48,6 +68,9 @@ function App() {
             path="/"
             element={
               <Home
+                goals={goals}
+                goalsLoading={goalsLoading}
+                goalsError={goalsError}
                 selectedGoal={selectedGoal}
                 selectedTime={selectedTime}
                 handleGoalSelect={handleGoalSelect}

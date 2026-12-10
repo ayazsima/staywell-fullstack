@@ -4,6 +4,9 @@ import DailyPlan from "./DailyPlan";
 import "./Home.css"
 
 export default function Home({
+    goals,
+    goalsLoading,
+    goalsError,
     selectedGoal,
     selectedTime,
     handleGoalSelect,
@@ -28,6 +31,9 @@ export default function Home({
             </section>
 
             <GoalSelector
+                goals={goals}
+                goalsLoading={goalsLoading}
+                goalsError={goalsError}
                 selectedGoal={selectedGoal}
                 setSelectedGoal={handleGoalSelect}
             />
