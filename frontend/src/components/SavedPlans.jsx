@@ -1,61 +1,37 @@
 import "./DailyPlan.css";
-import Button from "./Button";
-import HabitItem from "./HabitItem";
 
-export default function SavedPlans({ savedPlan, handleRemoveSavedPlan }) {
+export default function SavedPlans({
+    savedPlans,
+    savedPlansError
+}) {
     return (
         <div className="daily-plan">
-            <h2>Your Saved Plan</h2>
+            <h2>Your Saved Plans</h2>
 
-            <p className="saved-message">
-                🎉 Plan Saved!
-            </p>
+            {savedPlansError && (
+                <p role="alert">{savedPlansError}</p>
+            )}
 
-            <h3>
-                {savedPlan.goal} - {savedPlan.time === 30 ? "30+" : savedPlan.time} minutes
-            </h3>
+            {!savedPlansError && savedPlans.length === 0 && (
+                <p id="no-saved-plan">No saved plans yet.</p>
+            )}
 
-            <div className="plan-columns">
+            {savedPlans.map((plan) => (
+                <section className="activities-section" key={plan.id}>
+                    <h3>{plan.name}</h3>
 
-                <div className="habits-section">
-                    <h3>Healthy Habits</h3>
-
-                    <ul className="habit-list">
-                        {savedPlan.habits.map((habit) => (
-                            <HabitItem
-                                key={habit}
-                                habit={habit}
-                            />
-                        ))}
-                    </ul>
-                </div>
-
-                <div className="activities-section">
-                    <h3>Your Plan</h3>
+                    <p>Goal: {plan.goalName}</p>
+                    <p>Duration: {plan.durationMinutes} minutes</p>
 
                     <div className="activity-list">
-                        {savedPlan.activities.map((activity) => (
-                            <p key={activity}>⚡ {activity}</p>
+                        {plan.activities.map((activity) => (
+                            <p key={activity.id}>
+                                ⚡ {activity.title}
+                            </p>
                         ))}
                     </div>
-                </div>
-
-                <div className="supplements-section">
-                    <h3>Supplements</h3>
-
-                    {savedPlan.supplements.map((supplement) => (
-                        <div className="supplements" key={supplement.name}>
-                            <h4>🌿{supplement.name}</h4>
-                            <p>{supplement.purpose}</p>
-                            <p><strong>Tip:</strong> {supplement.tip}</p>
-                        </div>
-                    ))}
-                </div>
-
-            </div>
-            <Button
-                text="Remove Saved Plan"
-                onClick={handleRemoveSavedPlan} />
+                </section>
+            ))}
         </div>
     );
 }

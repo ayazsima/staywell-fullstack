@@ -7,7 +7,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./components/Home";
 import About from "./components/About";
-import { savePlan } from "./services/savedPlanService";
+import { savePlan, getSavedPlans } from "./services/savedPlanService";
+
 
 import {
   getGoals,
@@ -25,7 +26,8 @@ function App() {
   const [planError, setPlanError] = useState("");
   const [selectedGoal, setSelectedGoal] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
-  const [savedPlan, setSavedPlan] = useState(null);
+  const [savedPlans, setSavedPlans] = useState([]);
+  const [savedPlansError, setSavedPlansError] = useState("");
   const navigate = useNavigate();
 
   // Retrieve wellness goals from the backend
@@ -107,7 +109,6 @@ function App() {
   function handleGoalSelect(goal) {
     setSelectedGoal(goal);
     setSelectedTime("");
-    setSavedPlan(null);
     setPlanData(null);
     setPlanError("");
     setPlanLoading(false);
@@ -125,10 +126,6 @@ function App() {
     setPlanLoading(true);
   }
 
-  // Remove the saved plan
-  function handleRemoveSavedPlan() {
-    setSavedPlan(null);
-  }
   // Save the currently generated daily plan
   async function handleSavePlan() {
     if (!planData || planLoading) {
@@ -144,13 +141,31 @@ function App() {
     };
 
     try {
-      await savePlan(plan);
-      setSavedPlan(planData);
+      const response = await savePlan(plan);
+      setSavedPlans((previousPlans) => [
+        ...previousPlans,
+        response.data
+      ]);
       navigate("/saved-plan");
     } catch {
       setPlanError("Unable to save your plan. Please try again.");
     }
   }
+
+  // Retrieve saved plans from the backend
+  useEffect(() => {
+    async function loadSavedPlans() {
+      try {
+        const response = await getSavedPlans();
+        setSavedPlans(response.data);
+      } catch {
+        setSavedPlansError("Unable to load saved plans.");
+      }
+    }
+
+    loadSavedPlans();
+  }, []);
+
   return (
     <>
       <Header />
@@ -184,14 +199,10 @@ function App() {
           <Route
             path="/saved-plan"
             element={
-              savedPlan ? (
-                <SavedPlans
-                  savedPlan={savedPlan}
-                  handleRemoveSavedPlan={handleRemoveSavedPlan}
-                />
-              ) : (
-                <p id="no-saved-plan">No saved plan yet.</p>
-              )
+              <SavedPlans
+                savedPlans={savedPlans}
+                savedPlansError={savedPlansError}
+              />
             }
           />
         </Routes>
