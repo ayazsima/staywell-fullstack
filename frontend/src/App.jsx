@@ -7,6 +7,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./components/Home";
 import About from "./components/About";
+import { savePlan } from "./services/savedPlanService";
+
 import {
   getGoals,
   getHabits,
@@ -128,18 +130,26 @@ function App() {
     setSavedPlan(null);
   }
   // Save the currently generated daily plan
-  function handleSavePlan() {
-    if (
-      !planData ||
-      planLoading ||
-      planData.goal !== selectedGoal ||
-      planData.time !== selectedTime
-    ) {
+  async function handleSavePlan() {
+    if (!planData || planLoading) {
       return;
     }
 
-    setSavedPlan(planData);
-    navigate("/saved-plan");
+    const goal = goals.find((goal) => goal.name === selectedGoal);
+
+    const plan = {
+      goalId: goal.id,
+      name: `${selectedGoal} Plan`,
+      durationMinutes: selectedTime
+    };
+
+    try {
+      await savePlan(plan);
+      setSavedPlan(planData);
+      navigate("/saved-plan");
+    } catch {
+      setPlanError("Unable to save your plan. Please try again.");
+    }
   }
   return (
     <>
