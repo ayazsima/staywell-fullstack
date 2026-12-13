@@ -11,3 +11,7 @@ export const getSavedPlans = () => {
 export const deletePlan = (id) => {
     return apiClient.delete(`/plans/${id}`);
 };
+
+export const updatePlan = (id, name) => {
+    return apiClient.put(`/plans/${id}`, { name });
+};

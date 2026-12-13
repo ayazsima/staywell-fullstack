@@ -4,7 +4,8 @@ import Button from "./Button";
 export default function SavedPlans({
     savedPlans,
     savedPlansError,
-    handleRemoveSavedPlan
+    handleRemoveSavedPlan,
+    handleRenamePlan
 }) {
     return (
         <div className="daily-plan">
@@ -25,6 +26,28 @@ export default function SavedPlans({
                     <p>Goal: {plan.goalName}</p>
                     <p>Duration: {plan.durationMinutes} minutes</p>
 
+                    <form onSubmit={(event) => {
+                        event.preventDefault();
+                        const name = event.target.elements.planName.value.trim();
+
+                        if (name) {
+                            handleRenamePlan(plan.id, name);
+                        }
+                    }}>
+                        <label>
+                            Plan Name:
+                            <input
+                                type="text"
+                                name="planName"
+                                defaultValue={plan.name}
+                                maxLength={255}
+                                required
+                            />
+                        </label>
+
+                        <Button text="Rename Plan" type="submit" />
+                    </form>
+
                     <div className="activity-list">
                         {plan.activities.map((activity) => (
                             <p key={activity.id}>
@@ -32,6 +55,7 @@ export default function SavedPlans({
                             </p>
                         ))}
                     </div>
+
                     <Button
                         text="Remove Saved Plan"
                         onClick={() => handleRemoveSavedPlan(plan.id)}

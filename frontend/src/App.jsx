@@ -11,7 +11,8 @@ import About from "./components/About";
 import {
   savePlan,
   getSavedPlans,
-  deletePlan
+  deletePlan,
+  updatePlan
 } from "./services/savedPlanService";
 
 import {
@@ -186,7 +187,22 @@ function App() {
       setSavedPlansError("Unable to delete the saved plan.");
     }
   }
+  // Rename a saved plan
+  async function handleRenamePlan(id, name) {
+    try {
+      const response = await updatePlan(id, name);
 
+      setSavedPlans((previousPlans) =>
+        previousPlans.map((plan) =>
+          plan.id === id ? response.data : plan
+        )
+      );
+
+      setSavedPlansError("");
+    } catch {
+      setSavedPlansError("Unable to rename the saved plan.");
+    }
+  }
   return (
     <>
       <Header />
@@ -224,6 +240,7 @@ function App() {
                 savedPlans={savedPlans}
                 savedPlansError={savedPlansError}
                 handleRemoveSavedPlan={handleRemoveSavedPlan}
+                handleRenamePlan={handleRenamePlan}
               />
             }
           />
