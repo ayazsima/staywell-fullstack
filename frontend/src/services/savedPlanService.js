@@ -7,3 +7,7 @@ export const savePlan = (plan) => {
 export const getSavedPlans = () => {
     return apiClient.get("/plans");
 };
+
+export const deletePlan = (id) => {
+    return apiClient.delete(`/plans/${id}`);
+};

@@ -1,8 +1,10 @@
 import "./DailyPlan.css";
+import Button from "./Button";
 
 export default function SavedPlans({
     savedPlans,
-    savedPlansError
+    savedPlansError,
+    handleRemoveSavedPlan
 }) {
     return (
         <div className="daily-plan">
@@ -30,6 +32,10 @@ export default function SavedPlans({
                             </p>
                         ))}
                     </div>
+                    <Button
+                        text="Remove Saved Plan"
+                        onClick={() => handleRemoveSavedPlan(plan.id)}
+                    />
                 </section>
             ))}
         </div>

@@ -1,4 +1,4 @@
-import "./App.css"
+import "./App.css";
 import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
@@ -7,8 +7,12 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Home from "./components/Home";
 import About from "./components/About";
-import { savePlan, getSavedPlans } from "./services/savedPlanService";
 
+import {
+  savePlan,
+  getSavedPlans,
+  deletePlan
+} from "./services/savedPlanService";
 
 import {
   getGoals,
@@ -28,6 +32,7 @@ function App() {
   const [selectedTime, setSelectedTime] = useState("");
   const [savedPlans, setSavedPlans] = useState([]);
   const [savedPlansError, setSavedPlansError] = useState("");
+
   const navigate = useNavigate();
 
   // Retrieve wellness goals from the backend
@@ -104,6 +109,19 @@ function App() {
     };
   }, [selectedGoal, selectedTime, goals]);
 
+  // Retrieve saved plans from the backend
+  useEffect(() => {
+    async function loadSavedPlans() {
+      try {
+        const response = await getSavedPlans();
+        setSavedPlans(response.data);
+      } catch {
+        setSavedPlansError("Unable to load saved plans.");
+      }
+    }
+
+    loadSavedPlans();
+  }, []);
 
   // Reset plan state when a new goal is selected
   function handleGoalSelect(goal) {
@@ -142,29 +160,32 @@ function App() {
 
     try {
       const response = await savePlan(plan);
+
       setSavedPlans((previousPlans) => [
         ...previousPlans,
         response.data
       ]);
+
       navigate("/saved-plan");
     } catch {
       setPlanError("Unable to save your plan. Please try again.");
     }
   }
 
-  // Retrieve saved plans from the backend
-  useEffect(() => {
-    async function loadSavedPlans() {
-      try {
-        const response = await getSavedPlans();
-        setSavedPlans(response.data);
-      } catch {
-        setSavedPlansError("Unable to load saved plans.");
-      }
-    }
+  // Delete a saved plan
+  async function handleRemoveSavedPlan(id) {
+    try {
+      await deletePlan(id);
 
-    loadSavedPlans();
-  }, []);
+      setSavedPlans((previousPlans) =>
+        previousPlans.filter((plan) => plan.id !== id)
+      );
+
+      setSavedPlansError("");
+    } catch {
+      setSavedPlansError("Unable to delete the saved plan.");
+    }
+  }
 
   return (
     <>
@@ -202,14 +223,16 @@ function App() {
               <SavedPlans
                 savedPlans={savedPlans}
                 savedPlansError={savedPlansError}
+                handleRemoveSavedPlan={handleRemoveSavedPlan}
               />
             }
           />
         </Routes>
       </main>
+
       <Footer />
     </>
-  )
+  );
 }
 
 export default App;
