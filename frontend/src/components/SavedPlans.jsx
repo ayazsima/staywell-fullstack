@@ -1,5 +1,8 @@
+import { useState, useEffect } from "react";
+import { getHabits, getSupplements } from "../services/wellnessService";
 import "./DailyPlan.css";
 import Button from "./Button";
+import HabitItem from "./HabitItem";
 
 export default function SavedPlans({
     savedPlans,
@@ -8,6 +11,51 @@ export default function SavedPlans({
     handleRenamePlan,
     handleActivityCompletion
 }) {
+    const [suggestions, setSuggestions] = useState({});
+    const [suggestionsError, setSuggestionsError] = useState("");
+
+    const goalIds = [...new Set(savedPlans.map((plan) => plan.goalId))]
+        .sort()
+        .join(",");
+
+    // Retrieve habits and supplements for saved goals
+    useEffect(() => {
+        if (!goalIds) return;
+
+        let ignore = false;
+
+        async function loadSuggestions() {
+            try {
+                const data = {};
+
+                for (const goalId of goalIds.split(",")) {
+                    const habitsResponse = await getHabits(goalId);
+                    const supplementsResponse = await getSupplements(goalId);
+
+                    data[goalId] = {
+                        habits: habitsResponse.data,
+                        supplements: supplementsResponse.data
+                    };
+                }
+
+                if (!ignore) {
+                    setSuggestions(data);
+                    setSuggestionsError("");
+                }
+            } catch {
+                if (!ignore) {
+                    setSuggestionsError("Unable to load suggestions.");
+                }
+            }
+        }
+
+        loadSuggestions();
+
+        return () => {
+            ignore = true;
+        };
+    }, [goalIds]);
+
     return (
         <div className="daily-plan">
             <h2>Your Saved Plans</h2>
@@ -16,12 +64,16 @@ export default function SavedPlans({
                 <p role="alert">{savedPlansError}</p>
             )}
 
+            {suggestionsError && savedPlans.length > 0 && (
+                <p role="alert">{suggestionsError}</p>
+            )}
+
             {!savedPlansError && savedPlans.length === 0 && (
                 <p id="no-saved-plan">No saved plans yet.</p>
             )}
 
             {savedPlans.map((plan) => (
-                <section className="activities-section" key={plan.id}>
+                <section className="saved-plan-card" key={plan.id}>
                     <h3>{plan.name}</h3>
 
                     <p>Goal: {plan.goalName}</p>
@@ -50,25 +102,61 @@ export default function SavedPlans({
                         <Button text="Rename Plan" type="submit" />
                     </form>
 
-                    <div className="activity-list">
-                        {plan.activities.map((activity) => (
-                            <p key={activity.id}>
-                                <label>
-                                    <input
-                                        type="checkbox"
-                                        checked={activity.completed}
-                                        onChange={(event) =>
-                                            handleActivityCompletion(
-                                                plan.id,
-                                                activity.id,
-                                                event.target.checked
-                                            )
-                                        }
+                    <div className="plan-columns">
+
+                        <div className="habits-section">
+                            <h3>Healthy Habits</h3>
+
+                            <ul className="habit-list">
+                                {suggestions[plan.goalId]?.habits.map((habit) => (
+                                    <HabitItem
+                                        key={habit.id}
+                                        habit={habit.title}
                                     />
-                                    {activity.title}
-                                </label>
-                            </p>
-                        ))}
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div className="activities-section">
+                            <h3>Activities</h3>
+
+                            <div className="activity-list">
+                                {plan.activities.map((activity) => (
+                                    <p key={activity.id}>
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                checked={activity.completed}
+                                                onChange={(event) =>
+                                                    handleActivityCompletion(
+                                                        plan.id,
+                                                        activity.id,
+                                                        event.target.checked
+                                                    )
+                                                }
+                                            />
+                                            {activity.title}
+                                        </label>
+                                    </p>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="supplements-section">
+                            <h3>Supplements</h3>
+
+                            {suggestions[plan.goalId]?.supplements.map((supplement) => (
+                                <div className="supplements" key={supplement.id}>
+                                    <h4>🌿 {supplement.title}</h4>
+                                    <p>{supplement.description}</p>
+                                    <p>
+                                        <strong>Tip: </strong>
+                                        {supplement.tip}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+
                     </div>
 
                     <Button
