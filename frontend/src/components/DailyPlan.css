@@ -54,11 +54,6 @@
   margin: 5px 0;
 }
 
-.saved-message {
-  text-align: center;
-  animation: popIn 0.5s;
-}
-
 /* Saved plans */
 .saved-plan-card {
   background-color: white;
@@ -113,6 +108,11 @@
   margin-right: 8px;
   accent-color: #35633d;
   flex-shrink: 0;
+}
+
+.saved-message {
+  text-align: center;
+  animation: popIn 0.5s;
 }
 
 @keyframes popIn {

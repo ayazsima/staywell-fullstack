@@ -34,6 +34,7 @@ function App() {
   const [selectedTime, setSelectedTime] = useState("");
   const [savedPlans, setSavedPlans] = useState([]);
   const [savedPlansError, setSavedPlansError] = useState("");
+  const [showSavedMessage, setShowSavedMessage] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -182,11 +183,22 @@ function App() {
         response.data
       ]);
 
+      setShowSavedMessage(true);
       navigate("/saved-plan");
     } catch {
       setPlanError("Unable to save your plan. Please try again.");
     }
   }
+
+  useEffect(() => {
+    if (!showSavedMessage) return;
+
+    const timer = setTimeout(() => {
+      setShowSavedMessage(false);
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [showSavedMessage]);
 
   // Delete a saved plan
   async function handleRemoveSavedPlan(id) {
@@ -242,6 +254,10 @@ function App() {
       setSavedPlansError("Unable to update activity status.");
     }
   }
+  // Scroll to the top when navigating to a different page
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   return (
     <>
@@ -282,6 +298,7 @@ function App() {
                 handleRemoveSavedPlan={handleRemoveSavedPlan}
                 handleRenamePlan={handleRenamePlan}
                 handleActivityCompletion={handleActivityCompletion}
+                showSavedMessage={showSavedMessage}
               />
             }
           />

@@ -10,7 +10,8 @@ export default function SavedPlans({
     savedPlansError,
     handleRemoveSavedPlan,
     handleRenamePlan,
-    handleActivityCompletion
+    handleActivityCompletion,
+    showSavedMessage
 }) {
     const [suggestions, setSuggestions] = useState({});
     const [suggestionsError, setSuggestionsError] = useState("");
@@ -60,6 +61,11 @@ export default function SavedPlans({
     return (
         <div className="daily-plan">
             <h2>Your Saved Plans</h2>
+            {showSavedMessage && (
+                <p className="saved-message" role="status">
+                    🎉 Plan Saved!
+                </p>
+            )}
 
             {savedPlansError && (
                 <p role="alert">{savedPlansError}</p>
