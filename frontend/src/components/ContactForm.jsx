@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Button from "./Button";
 import "./ContactForm.css";
-
+import { submitSupportRequest } from "../services/supportService";
 
 export default function ContactForm() {
     const [name, setName] = useState("");
@@ -10,16 +10,16 @@ export default function ContactForm() {
     const [message, setMessage] = useState("");
     const [messageStatus, setMessageStatus] = useState("");
 
-    // Check the form fields before submitting
-    function handleSubmit(event) {
+    // Validate and submit the support request
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        if (!name) {
+        if (!name.trim()) {
             setMessageStatus("Please enter your name.");
             return;
         }
 
-        if (!email) {
+        if (!email.trim()) {
             setMessageStatus("Please enter your email.");
             return;
         }
@@ -29,18 +29,32 @@ export default function ContactForm() {
             return;
         }
 
-        if (!message) {
+        if (!message.trim()) {
             setMessageStatus("Please enter a message.");
             return;
         }
 
-        setMessageStatus("Your request has been submitted.");
+        const request = {
+            name: name.trim(),
+            email: email.trim(),
+            topic: topic,
+            message: message.trim()
+        };
 
-        setName("");
-        setEmail("");
-        setTopic("");
-        setMessage("");
+        try {
+            const response = await submitSupportRequest(request);
+
+            setMessageStatus(response.data.message);
+
+            setName("");
+            setEmail("");
+            setTopic("");
+            setMessage("");
+        } catch {
+            setMessageStatus("Unable to submit your request. Please try again.");
+        }
     }
+
     return (
         <div className="contact-form">
             <h3>Get Support</h3>
@@ -49,23 +63,32 @@ export default function ContactForm() {
             <form onSubmit={handleSubmit}>
                 <label>
                     Name
-                    <input type="text"
+                    <input
+                        type="text"
                         value={name}
-                        onChange={(event) => setName(event.target.value)} /> <br /><br />
+                        maxLength={255}
+                        onChange={(event) => setName(event.target.value)}
+                    />
+                    <br /><br />
                 </label>
 
                 <label>
                     Email
-                    <input type="email"
+                    <input
+                        type="email"
                         value={email}
-                        onChange={(event) => setEmail(event.target.value)} /><br /><br />
+                        maxLength={255}
+                        onChange={(event) => setEmail(event.target.value)}
+                    />
+                    <br /><br />
                 </label>
 
                 <label>
                     What do you need help with? <br />
                     <select
                         value={topic}
-                        onChange={(event) => setTopic(event.target.value)}>
+                        onChange={(event) => setTopic(event.target.value)}
+                    >
                         <option value="">Select a topic</option>
                         <option value="sleep">Sleep Better</option>
                         <option value="stress">Reduce Stress</option>
@@ -73,21 +96,25 @@ export default function ContactForm() {
                         <option value="strength">Build Strength</option>
                         <option value="digestion">Improve Digestion</option>
                     </select>
-                </label><br /><br />
+                </label>
+                <br /><br />
 
                 <label>
                     Message <br />
                     <textarea
                         value={message}
                         onChange={(event) => setMessage(event.target.value)}
-                        maxLength={500} />
-                </label><br />
+                        maxLength={500}
+                    />
+                </label>
+                <br />
 
                 {messageStatus && <p>{messageStatus}</p>}
 
                 <Button
                     text="Send Request"
-                    type="submit" />
+                    type="submit"
+                />
             </form>
         </div>
     );
