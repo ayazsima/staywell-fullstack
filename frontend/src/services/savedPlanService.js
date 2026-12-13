@@ -15,3 +15,7 @@ export const deletePlan = (id) => {
 export const updatePlan = (id, name) => {
     return apiClient.put(`/plans/${id}`, { name });
 };
+
+export const updateActivity = (planId, activityId, completed) => {
+    return apiClient.put(`/plans/${planId}/activities/${activityId}`, { completed });
+}

@@ -5,7 +5,8 @@ export default function SavedPlans({
     savedPlans,
     savedPlansError,
     handleRemoveSavedPlan,
-    handleRenamePlan
+    handleRenamePlan,
+    handleActivityCompletion
 }) {
     return (
         <div className="daily-plan">
@@ -52,7 +53,20 @@ export default function SavedPlans({
                     <div className="activity-list">
                         {plan.activities.map((activity) => (
                             <p key={activity.id}>
-                                ⚡ {activity.title}
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={activity.completed}
+                                        onChange={(event) =>
+                                            handleActivityCompletion(
+                                                plan.id,
+                                                activity.id,
+                                                event.target.checked
+                                            )
+                                        }
+                                    />
+                                    {activity.title}
+                                </label>
                             </p>
                         ))}
                     </div>

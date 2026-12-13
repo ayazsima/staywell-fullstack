@@ -12,7 +12,8 @@ import {
   savePlan,
   getSavedPlans,
   deletePlan,
-  updatePlan
+  updatePlan,
+  updateActivity
 } from "./services/savedPlanService";
 
 import {
@@ -203,6 +204,31 @@ function App() {
       setSavedPlansError("Unable to rename the saved plan.");
     }
   }
+
+  // Update activity completion status
+  async function handleActivityCompletion(planId, activityId, completed) {
+    try {
+      const response = await updateActivity(planId, activityId, completed);
+
+      setSavedPlans((previousPlans) =>
+        previousPlans.map((plan) =>
+          plan.id === planId
+            ? {
+              ...plan,
+              activities: plan.activities.map((activity) =>
+                activity.id === activityId ? response.data : activity
+              )
+            }
+            : plan
+        )
+      );
+
+      setSavedPlansError("");
+    } catch {
+      setSavedPlansError("Unable to update activity status.");
+    }
+  }
+
   return (
     <>
       <Header />
@@ -241,6 +267,7 @@ function App() {
                 savedPlansError={savedPlansError}
                 handleRemoveSavedPlan={handleRemoveSavedPlan}
                 handleRenamePlan={handleRenamePlan}
+                handleActivityCompletion={handleActivityCompletion}
               />
             }
           />
