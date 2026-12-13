@@ -1,6 +1,6 @@
 import "./App.css";
 import { useState, useEffect } from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 
 import SavedPlans from "./components/SavedPlans";
 import Header from "./components/Header";
@@ -36,6 +36,18 @@ function App() {
   const [savedPlansError, setSavedPlansError] = useState("");
 
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Reset daily plan selection when leaving the Home page
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setSelectedGoal("");
+      setSelectedTime("");
+      setPlanData(null);
+      setPlanError("");
+      setPlanLoading(false);
+    }
+  }, [location.pathname]);
 
   // Retrieve wellness goals from the backend
   useEffect(() => {
