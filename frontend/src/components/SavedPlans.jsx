@@ -28,6 +28,7 @@ export default function SavedPlans({
 
                     <form onSubmit={(event) => {
                         event.preventDefault();
+
                         const name = event.target.elements.planName.value.trim();
 
                         if (name) {
