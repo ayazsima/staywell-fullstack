@@ -37,9 +37,11 @@ function App() {
 
   const navigate = useNavigate();
   const location = useLocation();
-
+  const [previousPath, setPreviousPath] = useState(location.pathname);
   // Reset daily plan selection when leaving the Home page
-  useEffect(() => {
+  if (previousPath !== location.pathname) {
+    setPreviousPath(location.pathname);
+
     if (location.pathname !== "/") {
       setSelectedGoal("");
       setSelectedTime("");
@@ -47,7 +49,7 @@ function App() {
       setPlanError("");
       setPlanLoading(false);
     }
-  }, [location.pathname]);
+  }
 
   // Retrieve wellness goals from the backend
   useEffect(() => {

@@ -3,6 +3,7 @@ import { getHabits, getSupplements } from "../services/wellnessService";
 import "./DailyPlan.css";
 import Button from "./Button";
 import HabitItem from "./HabitItem";
+import SupplementItem from "./SupplementItem";
 
 export default function SavedPlans({
     savedPlans,
@@ -146,14 +147,12 @@ export default function SavedPlans({
                             <h3>Supplements</h3>
 
                             {suggestions[plan.goalId]?.supplements.map((supplement) => (
-                                <div className="supplements" key={supplement.id}>
-                                    <h4>🌿 {supplement.title}</h4>
-                                    <p>{supplement.description}</p>
-                                    <p>
-                                        <strong>Tip: </strong>
-                                        {supplement.tip}
-                                    </p>
-                                </div>
+                                <SupplementItem
+                                    key={supplement.id}
+                                    name={supplement.title}
+                                    description={supplement.description}
+                                    tip={supplement.tip}
+                                />
                             ))}
                         </div>
 

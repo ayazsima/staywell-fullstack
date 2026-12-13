@@ -1,6 +1,7 @@
 import Button from "./Button";
 import HabitItem from "./HabitItem";
 import "./DailyPlan.css";
+import SupplementItem from "./SupplementItem";
 
 export default function DailyPlan({ planData, handleSavePlan }) {
     return (
@@ -39,11 +40,12 @@ export default function DailyPlan({ planData, handleSavePlan }) {
                     <h3>Supplements</h3>
 
                     {planData.supplements.map((supplement) => (
-                        <div className="supplements" key={supplement.name}>
-                            <h4>🌿 {supplement.name}</h4>
-                            <p>{supplement.purpose}</p>
-                            <p><strong>Tip: </strong>{supplement.tip}</p>
-                        </div>
+                        <SupplementItem
+                            key={supplement.name}
+                            name={supplement.name}
+                            description={supplement.purpose}
+                            tip={supplement.tip}
+                        />
                     ))}
                 </div>
             </div>
