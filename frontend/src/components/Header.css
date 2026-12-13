@@ -1,0 +1,7 @@
+.header-nav {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}

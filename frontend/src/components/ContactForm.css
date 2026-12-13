@@ -1,0 +1,17 @@
+.contact-form {
+  width: 100%;
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  width: 100%;
+  padding: 8px;
+}
+
+.contact-form button {
+  margin-top: 10px;
+  padding: 8px;
+}
